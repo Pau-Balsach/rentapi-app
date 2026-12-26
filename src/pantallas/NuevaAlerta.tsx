@@ -23,18 +23,55 @@ function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; 
 
 const opciones = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
 
+const MAX_SUGERENCIAS = 8;
+
+// Las ciudades grandes tienen cientos de barrios: solo se pintan los elegidos y unas pocas sugerencias
 function Barrios({ ciudad, elegidos, alternar }: {
   ciudad: string; elegidos: string[]; alternar: (slug: string) => void;
 }) {
   const pedir = useCallback(() => api.barrios(ciudad), [ciudad]);
-  const { datos, error, cargando } = useCarga(pedir);
-  if (cargando) return <ActivityIndicator color={color.marca} />;
-  if (error) return <Text style={estilos.error}>{error}</Text>;
+  const { datos, error, cargando, recargar } = useCarga(pedir);
+  const [busqueda, setBusqueda] = useState('');
+
+  if (cargando) {
+    return (
+      <View style={estilos.fila}>
+        <Text style={estilos.suave}>Cargando barrios…</Text>
+        <ActivityIndicator color={color.marca} />
+      </View>
+    );
+  }
+  if (error) return <Boton texto="Reintentar cargar barrios" secundario onPress={recargar} />;
+
+  const todos = datos ?? [];
+  if (todos.length === 0) return <Text style={estilos.suave}>No hay barrios: la alerta será de toda la ciudad.</Text>;
+
+  const texto = sinAcentos(busqueda.trim());
+  const coinciden = todos
+    .filter((b) => !elegidos.includes(b.slug) && sinAcentos(b.nombre).includes(texto))
+    .sort((a, b) => b.pisosIndexados - a.pisosIndexados || a.nombre.localeCompare(b.nombre));
+  const restantes = coinciden.length - MAX_SUGERENCIAS;
+
   return (
-    <View style={opciones}>
-      {[...(datos ?? [])].sort((a, b) => a.nombre.localeCompare(b.nombre)).map((b) => (
-        <Opcion key={b.id} texto={b.nombre} elegida={elegidos.includes(b.slug)} onPress={() => alternar(b.slug)} />
-      ))}
+    <View style={{ gap: 8 }}>
+      {elegidos.length > 0 && (
+        <View style={opciones}>
+          {todos.filter((b) => elegidos.includes(b.slug)).map((b) => (
+            <Opcion key={b.id} texto={`${b.nombre}  ✕`} elegida onPress={() => alternar(b.slug)} />
+          ))}
+        </View>
+      )}
+      <TextInput style={estilos.campo} value={busqueda} onChangeText={setBusqueda}
+        placeholder="Busca un barrio" placeholderTextColor={color.suave} />
+      <Text style={estilos.suave}>{texto ? 'Resultados' : 'Con más anuncios'}</Text>
+      <View style={opciones}>
+        {coinciden.slice(0, MAX_SUGERENCIAS).map((b) => (
+          <Opcion key={b.id} texto={`${b.nombre} (${b.pisosIndexados})`} elegida={false}
+            onPress={() => { alternar(b.slug); setBusqueda(''); }} />
+        ))}
+      </View>
+      {coinciden.length === 0 && <Text style={estilos.suave}>Ningún barrio con ese nombre.</Text>}
+      {restantes > 0 && <Text style={estilos.suave}>Y {restantes} más: escribe para encontrarlos.</Text>}
     </View>
   );
 }
@@ -89,7 +126,12 @@ export default function NuevaAlerta({ alCerrar, alCrear }: { alCerrar: () => voi
         <>
           <TextInput style={estilos.campo} value={busqueda} onChangeText={setBusqueda}
             placeholder="Busca tu ciudad" placeholderTextColor={color.suave} />
-          {ciudades.cargando && <ActivityIndicator color={color.marca} />}
+          {ciudades.cargando && (
+            <View style={estilos.fila}>
+              <Text style={estilos.suave}>Cargando ciudades…</Text>
+              <ActivityIndicator color={color.marca} />
+            </View>
+          )}
           {ciudades.error && <Boton texto="Reintentar cargar ciudades" secundario onPress={ciudades.recargar} />}
           <View style={opciones}>
             {sugerencias.map((c) => (

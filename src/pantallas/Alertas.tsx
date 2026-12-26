@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert as Dialogo, FlatList, Modal, RefreshControl, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Alerta, api } from '../api';
@@ -10,6 +10,11 @@ export default function Alertas() {
   const { datos, setDatos, error, cargando, recargar } = useCarga(api.alertas);
   const [creando, setCreando] = useState(false);
   const [viendo, setViendo] = useState<Alerta | null>(null);
+
+  // Se adelanta la carga para que el buscador esté listo al crear una alerta
+  useEffect(() => {
+    api.ciudades().catch(() => {});
+  }, []);
 
   const cambiarActiva = async (alerta: Alerta, activa: boolean) => {
     try {

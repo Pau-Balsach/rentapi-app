@@ -4,7 +4,7 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://rentapi-tuaq.
 const CLAVE_TOKEN = 'rentapi_token';
 
 export type Ciudad = { id: number; nombre: string; slug: string; provincia: string | null };
-export type Barrio = { id: number; nombre: string; slug: string };
+export type Barrio = { id: number; nombre: string; slug: string; pisosIndexados: number };
 export type DatosAlerta = {
   ciudad: string;
   barrios: string[];
@@ -94,9 +94,21 @@ export async function registrar(codigo: string) {
   await SecureStore.setItemAsync(CLAVE_TOKEN, datos.token);
 }
 
+// Ciudades y barrios casi no cambian: se piden una vez mientras la app está abierta
+const cache = new Map<string, Promise<unknown>>();
+function pedirUnaVez<T>(ruta: string): Promise<T> {
+  let previa = cache.get(ruta) as Promise<T> | undefined;
+  if (!previa) {
+    previa = pedir<T>(ruta);
+    previa.catch(() => cache.delete(ruta));
+    cache.set(ruta, previa);
+  }
+  return previa;
+}
+
 export const api = {
-  ciudades: () => pedir<Ciudad[]>('/geo/ciudades'),
-  barrios: (ciudad: string) => pedir<Barrio[]>(`/geo/barrios?ciudad=${encodeURIComponent(ciudad)}`),
+  ciudades: () => pedirUnaVez<Ciudad[]>('/geo/ciudades'),
+  barrios: (ciudad: string) => pedirUnaVez<Barrio[]>(`/geo/barrios?ciudad=${encodeURIComponent(ciudad)}`),
   alertas: () => pedir<Alerta[]>('/app/alertas'),
   crear: (datos: DatosAlerta) => pedir<Alerta>('/app/alertas', 'POST', datos),
   editar: (id: number, datos: DatosAlerta) => pedir<Alerta>(`/app/alertas/${id}`, 'PUT', datos),
