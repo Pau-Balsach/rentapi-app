@@ -106,6 +106,9 @@ function pedirUnaVez<T>(ruta: string): Promise<T> {
   return previa;
 }
 
+export const guardarTokenPush = (tokenPush: string) =>
+  pedir<void>('/app/dispositivos/push', 'PUT', { token: tokenPush });
+
 export const api = {
   ciudades: () => pedirUnaVez<Ciudad[]>('/geo/ciudades'),
   barrios: (ciudad: string) => pedirUnaVez<Barrio[]>(`/geo/barrios?ciudad=${encodeURIComponent(ciudad)}`),
