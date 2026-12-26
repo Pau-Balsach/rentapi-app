@@ -20,6 +20,12 @@
     "plugins": [
       "expo-secure-store",
       "expo-notifications"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5706ea44-c638-4c68-a5d2-55ee3181ec68"
+      }
+    },
+    "owner": "paubalsach"
   }
 }
