@@ -1,0 +1,106 @@
+import * as SecureStore from 'expo-secure-store';
+
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://rentapi-tuaq.onrender.com';
+const CLAVE_TOKEN = 'rentapi_token';
+
+export type Ciudad = { id: number; nombre: string; slug: string; provincia: string | null };
+export type Barrio = { id: number; nombre: string; slug: string };
+export type DatosAlerta = {
+  ciudad: string;
+  barrios: string[];
+  precioMax: number;
+  habitacionesMin: number | null;
+  metrosMin: number | null;
+  activa: boolean;
+};
+export type Alerta = DatosAlerta & { id: number };
+export type Anuncio = {
+  pisoId: number;
+  fuente: string;
+  ciudad: string | null;
+  barrio: string | null;
+  precioMes: number;
+  metrosCuadrados: number | null;
+  habitaciones: number | null;
+  url: string | null;
+};
+export type Aviso = {
+  id: number;
+  alertaId: number;
+  tipo: 'NUEVO' | 'BAJADA';
+  precio: number;
+  fecha: string;
+  anuncio: Anuncio | null;
+};
+
+export class ErrorApi extends Error {
+  constructor(public codigo: number, mensaje: string) {
+    super(mensaje);
+  }
+}
+
+let token: string | null = null;
+let alCaducar: () => void = () => {};
+
+export function alPerderSesion(accion: () => void) {
+  alCaducar = accion;
+}
+
+export async function cargarToken() {
+  token = await SecureStore.getItemAsync(CLAVE_TOKEN);
+  return token !== null;
+}
+
+async function pedir<T>(ruta: string, metodo = 'GET', cuerpo?: unknown): Promise<T> {
+  // El plan gratuito de Render duerme: la primera petición puede tardar más de un minuto
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), 120_000);
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${API_URL}/api/v1${ruta}`, {
+      method: metodo,
+      signal: corte.signal,
+      headers: {
+        ...(cuerpo ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { 'X-Device-Token': token } : {}),
+      },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+  } catch {
+    throw new ErrorApi(0, 'No se ha podido conectar con el servidor. Inténtalo de nuevo.');
+  } finally {
+    clearTimeout(reloj);
+  }
+
+  if (!respuesta.ok) {
+    if (respuesta.status === 401 && token) {
+      token = null;
+      await SecureStore.deleteItemAsync(CLAVE_TOKEN);
+      alCaducar();
+    }
+    const detalle = await respuesta.json().catch(() => null);
+    // Los errores propios traen un texto en "error"; los de Spring, solo el nombre del estado
+    const texto = respuesta.status === 401 ? 'Código o sesión no válidos'
+      : respuesta.status === 429 ? 'Demasiados intentos. Espera un minuto.'
+      : detalle?.error ?? `Error ${respuesta.status}`;
+    throw new ErrorApi(respuesta.status, texto);
+  }
+  return (respuesta.status === 204 ? undefined : await respuesta.json()) as T;
+}
+
+export async function registrar(codigo: string) {
+  const datos = await pedir<{ token: string }>('/app/dispositivos', 'POST', { codigo });
+  token = datos.token;
+  await SecureStore.setItemAsync(CLAVE_TOKEN, datos.token);
+}
+
+export const api = {
+  ciudades: () => pedir<Ciudad[]>('/geo/ciudades'),
+  barrios: (ciudad: string) => pedir<Barrio[]>(`/geo/barrios?ciudad=${encodeURIComponent(ciudad)}`),
+  alertas: () => pedir<Alerta[]>('/app/alertas'),
+  crear: (datos: DatosAlerta) => pedir<Alerta>('/app/alertas', 'POST', datos),
+  editar: (id: number, datos: DatosAlerta) => pedir<Alerta>(`/app/alertas/${id}`, 'PUT', datos),
+  borrar: (id: number) => pedir<void>(`/app/alertas/${id}`, 'DELETE'),
+  coincidencias: (id: number) => pedir<Anuncio[]>(`/app/alertas/${id}/coincidencias`),
+  avisos: () => pedir<Aviso[]>('/app/notificaciones'),
+};
