@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, FlatList, Modal, Pressable, ScrollView, Text,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, BarrioPresupuesto, Ciudad, Filtros, Presupuesto } from '../api';
 import { Boton, color, estilos, euros, TarjetaAnuncio, useCarga } from '../comun';
-import { Opcion, opciones, sinAcentos } from './NuevaAlerta';
+import { Barrios, Opcion, opciones, sinAcentos } from './NuevaAlerta';
 
 function Anuncios({ filtros, barrio, alCerrar }: {
   filtros: Filtros; barrio: BarrioPresupuesto; alCerrar: () => void;
@@ -48,6 +48,8 @@ export default function Buscar() {
   const ciudades = useCarga(api.ciudades);
   const [busqueda, setBusqueda] = useState('');
   const [ciudad, setCiudad] = useState<Ciudad | null>(null);
+  // Vacío = todos. Filtra lo que se muestra, sin tener que volver a buscar
+  const [barrios, setBarrios] = useState<string[]>([]);
   const [precio, setPrecio] = useState('');
   const [habitaciones, setHabitaciones] = useState<number | null>(null);
   const [metros, setMetros] = useState('');
@@ -59,6 +61,12 @@ export default function Buscar() {
 
   const sugerencias = busqueda.trim().length < 2 ? [] :
     (ciudades.datos ?? []).filter((c) => sinAcentos(c.nombre).includes(sinAcentos(busqueda.trim()))).slice(0, 8);
+
+  const alternar = (slug: string) =>
+    setBarrios((l) => (l.includes(slug) ? l.filter((s) => s !== slug) : [...l, slug]));
+  const visibles = (resultado?.datos.barrios ?? [])
+    .filter((b) => barrios.length === 0 || barrios.includes(b.slug));
+  const total = visibles.reduce((suma, b) => suma + b.anuncios, 0);
 
   const buscar = async () => {
     if (!ciudad) return;
@@ -87,7 +95,7 @@ export default function Buscar() {
       <Text style={estilos.texto}>Ciudad</Text>
       {ciudad ? (
         <View style={opciones}>
-          <Opcion texto={`${ciudad.nombre}  ✕`} elegida onPress={() => { setCiudad(null); setResultado(null); }} />
+          <Opcion texto={`${ciudad.nombre}  ✕`} elegida onPress={() => { setCiudad(null); setBarrios([]); setResultado(null); }} />
         </View>
       ) : (
         <>
@@ -100,6 +108,13 @@ export default function Buscar() {
               <Opcion key={c.id} texto={c.nombre} elegida={false} onPress={() => { setCiudad(c); setBusqueda(''); }} />
             ))}
           </View>
+        </>
+      )}
+
+      {ciudad && (
+        <>
+          <Text style={estilos.texto}>Barrios (opcional)</Text>
+          <Barrios key={ciudad.slug} ciudad={ciudad.slug} elegidos={barrios} alternar={alternar} />
         </>
       )}
 
@@ -125,11 +140,11 @@ export default function Buscar() {
 
       {resultado && (
         <Text style={estilos.suave}>
-          {resultado.datos.total === 0 ? 'No hay anuncios que encajen.'
-            : `${resultado.datos.total} anuncios en ${resultado.datos.barrios.length} barrios`}
+          {total === 0 ? 'No hay anuncios que encajen.'
+            : `${total} ${total === 1 ? 'anuncio' : 'anuncios'} en ${visibles.length} ${visibles.length === 1 ? 'barrio' : 'barrios'}`}
         </Text>
       )}
-      {resultado?.datos.barrios.map((b) => (
+      {visibles.map((b) => (
         <Pressable key={b.slug} accessibilityRole="button" style={estilos.tarjeta} onPress={() => setAbierto(b)}>
           <Text style={estilos.texto}>{b.nombre}</Text>
           <Text style={estilos.suave}>
