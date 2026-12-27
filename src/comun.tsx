@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Anuncio } from './api';
 import { alternarSeguido, useSeguido } from './seguidos';
+import { Historial } from './historial';
 
 export const color = {
   fondo: '#f4f5f7', tarjeta: '#ffffff', texto: '#161a1d', suave: '#5f6b76',
@@ -101,6 +102,8 @@ export function TarjetaAnuncio({ anuncio, etiqueta, precio, nota }: {
       {(anuncio.url || seguido) && (
         <Boton texto={seguido ? 'Dejar de seguir' : 'Seguir'} secundario desactivado={guardando} onPress={seguir} />
       )}
+      {/* La clave evita que una tarjeta reciclada muestre el historial de otro piso */}
+      <Historial key={anuncio.pisoId} pisoId={anuncio.pisoId} />
     </View>
   );
 }
