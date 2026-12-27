@@ -26,7 +26,7 @@ export const opciones = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as co
 const MAX_SUGERENCIAS = 8;
 
 // Las ciudades grandes tienen cientos de barrios: solo se pintan los elegidos y unas pocas sugerencias
-function Barrios({ ciudad, elegidos, alternar }: {
+export function Barrios({ ciudad, elegidos, alternar }: {
   ciudad: string; elegidos: string[]; alternar: (slug: string) => void;
 }) {
   const pedir = useCallback(() => api.barrios(ciudad), [ciudad]);
@@ -44,7 +44,7 @@ function Barrios({ ciudad, elegidos, alternar }: {
   if (error) return <Boton texto="Reintentar cargar barrios" secundario onPress={recargar} />;
 
   const todos = datos ?? [];
-  if (todos.length === 0) return <Text style={estilos.suave}>No hay barrios: la alerta será de toda la ciudad.</Text>;
+  if (todos.length === 0) return <Text style={estilos.suave}>No hay barrios: se usará toda la ciudad.</Text>;
 
   const texto = sinAcentos(busqueda.trim());
   const coinciden = todos
