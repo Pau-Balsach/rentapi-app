@@ -56,8 +56,8 @@ export function Boton({ texto, onPress, secundario, desactivado }: {
   );
 }
 
-export function TarjetaAnuncio({ anuncio, etiqueta, precio, nota }: {
-  anuncio: Anuncio; etiqueta?: string; precio?: number; nota?: string;
+export function TarjetaAnuncio({ anuncio, etiqueta, nota }: {
+  anuncio: Anuncio; etiqueta?: string; nota?: string;
 }) {
   const seguido = useSeguido(anuncio.pisoId);
   const [guardando, setGuardando] = useState(false);
@@ -86,7 +86,7 @@ export function TarjetaAnuncio({ anuncio, etiqueta, precio, nota }: {
   return (
     <View style={estilos.tarjeta}>
       {etiqueta && <Text style={estilos.etiqueta}>{etiqueta}</Text>}
-      <Text style={estilos.titulo}>{euros(precio ?? anuncio.precioMes)}/mes</Text>
+      <Text style={estilos.titulo}>{euros(anuncio.precioMes)}/mes</Text>
       <Text style={estilos.texto}>{[anuncio.barrio, anuncio.ciudad].filter(Boolean).join(', ')}</Text>
       <Text style={estilos.suave}>{detalles}</Text>
       {anuncio.desviacion != null && (
