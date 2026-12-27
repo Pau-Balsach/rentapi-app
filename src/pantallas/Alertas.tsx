@@ -65,6 +65,7 @@ export default function Alertas() {
                 item.barrios.length ? item.barrios.map(nombreDeSlug).join(', ') : 'Toda la ciudad',
                 item.habitacionesMin ? `${item.habitacionesMin}+ hab.` : null,
                 item.metrosMin ? `${item.metrosMin}+ m²` : null,
+                item.soloBajoMediana ? 'solo por debajo de la mediana' : null,
                 item.activa ? null : 'en pausa',
               ].filter(Boolean).join(' · ')}
             </Text>

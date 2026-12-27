@@ -12,6 +12,7 @@ export type DatosAlerta = {
   habitacionesMin: number | null;
   metrosMin: number | null;
   activa: boolean;
+  soloBajoMediana: boolean;
 };
 export type Alerta = DatosAlerta & { id: number };
 export type Anuncio = {
@@ -23,6 +24,7 @@ export type Anuncio = {
   metrosCuadrados: number | null;
   habitaciones: number | null;
   url: string | null;
+  desviacion: number | null; // % sobre la mediana del barrio
 };
 export type Aviso = {
   id: number;

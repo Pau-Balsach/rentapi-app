@@ -12,6 +12,11 @@ export const euros = (n: number) => `${Math.round(n).toLocaleString('es-ES')} �
 export const nombreDeSlug = (slug: string) =>
   slug.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
 
+// Mismos márgenes que la API: ±5 % se considera en la media
+export const etiquetaPrecio = (d: number) =>
+  Math.abs(d) <= 5 ? 'En la media del barrio'
+    : `${Math.abs(d)} % por ${d < 0 ? 'debajo' : 'encima'} del barrio`;
+
 // Carga datos al montar y permite repetir
 export function useCarga<T>(pedir: () => Promise<T>) {
   const [datos, setDatos] = useState<T | null>(null);
@@ -69,6 +74,11 @@ export function TarjetaAnuncio({ anuncio, etiqueta, precio }: {
       <Text style={estilos.titulo}>{euros(precio ?? anuncio.precioMes)}/mes</Text>
       <Text style={estilos.texto}>{[anuncio.barrio, anuncio.ciudad].filter(Boolean).join(', ')}</Text>
       <Text style={estilos.suave}>{detalles}</Text>
+      {anuncio.desviacion != null && (
+        <Text style={[estilos.suave, anuncio.desviacion < -5 && { color: color.bajada, fontWeight: '700' }]}>
+          {etiquetaPrecio(anuncio.desviacion)}
+        </Text>
+      )}
       {anuncio.url
         ? <Boton texto="Abrir anuncio" secundario onPress={abrir} />
         : <Text style={estilos.suave}>Todavía sin enlace</Text>}
