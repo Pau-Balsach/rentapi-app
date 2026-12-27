@@ -51,8 +51,9 @@ export default function App() {
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: color.borde }}>
               {PESTANAS.map((p) => (
                 <Pressable key={p} accessibilityRole="tab" accessibilityState={{ selected: p === pestana }}
-                  onPress={() => setPestana(p)} style={{ flex: 1, padding: 16, alignItems: 'center' }}>
-                  <Text style={{ fontWeight: '600', color: p === pestana ? color.marca : color.suave }}>{p}</Text>
+                  onPress={() => setPestana(p)}
+                  style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontWeight: '600', textAlign: 'center', color: p === pestana ? color.marca : color.suave }}>{p}</Text>
                 </Pressable>
               ))}
             </View>
