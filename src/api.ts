@@ -35,6 +35,13 @@ export type Aviso = {
   anuncio: Anuncio | null;
 };
 
+export type Seguido = {
+  precioAlSeguir: number;
+  publicado: boolean;
+  diasSinVer: number;
+  anuncio: Anuncio;
+};
+
 export class ErrorApi extends Error {
   constructor(public codigo: number, mensaje: string) {
     super(mensaje);
@@ -120,4 +127,7 @@ export const api = {
   borrar: (id: number) => pedir<void>(`/app/alertas/${id}`, 'DELETE'),
   coincidencias: (id: number) => pedir<Anuncio[]>(`/app/alertas/${id}/coincidencias`),
   avisos: () => pedir<Aviso[]>('/app/notificaciones'),
+  seguidos: () => pedir<Seguido[]>('/app/seguidos'),
+  seguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'PUT'),
+  dejarDeSeguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'DELETE'),
 };
