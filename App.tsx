@@ -7,16 +7,18 @@ import { color, estilos } from './src/comun';
 import Alertas from './src/pantallas/Alertas';
 import Avisos from './src/pantallas/Avisos';
 import Registro from './src/pantallas/Registro';
+import Seguidos from './src/pantallas/Seguidos';
+import { olvidarSeguidos } from './src/seguidos';
 import { activarPush, escucharToques } from './src/push';
 
-const PESTANAS = ['Mis alertas', 'Avisos'] as const;
+const PESTANAS = ['Mis alertas', 'Avisos', 'Seguidos'] as const;
 
 export default function App() {
   const [sesion, setSesion] = useState<boolean | null>(null);
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Mis alertas');
 
   useEffect(() => {
-    alPerderSesion(() => setSesion(false));
+    alPerderSesion(() => { olvidarSeguidos(); setSesion(false); });
     cargarToken().then(setSesion).catch(() => setSesion(false));
   }, []);
 
@@ -27,7 +29,7 @@ export default function App() {
     activarPush()
       .then(() => setErrorPush(null))
       .catch((e: Error) => setErrorPush(`Sin notificaciones: ${e.message}`));
-    return escucharToques(() => setPestana('Avisos'));
+    return escucharToques((destino) => setPestana(destino === 'seguidos' ? 'Seguidos' : 'Avisos'));
   }, [sesion]);
 
   return (
@@ -41,7 +43,9 @@ export default function App() {
         ) : (
           <>
             {errorPush && <Text style={estilos.error}>{errorPush}</Text>}
-            <View style={{ flex: 1 }}>{pestana === 'Mis alertas' ? <Alertas /> : <Avisos />}</View>
+            <View style={{ flex: 1 }}>
+              {pestana === 'Mis alertas' ? <Alertas /> : pestana === 'Avisos' ? <Avisos /> : <Seguidos />}
+            </View>
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: color.borde }}>
               {PESTANAS.map((p) => (
                 <Pressable key={p} accessibilityRole="tab" accessibilityState={{ selected: p === pestana }}

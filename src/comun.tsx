@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Anuncio } from './api';
+import { alternarSeguido, useSeguido } from './seguidos';
 
 export const color = {
   fondo: '#f4f5f7', tarjeta: '#ffffff', texto: '#161a1d', suave: '#5f6b76',
@@ -54,9 +55,22 @@ export function Boton({ texto, onPress, secundario, desactivado }: {
   );
 }
 
-export function TarjetaAnuncio({ anuncio, etiqueta, precio }: {
-  anuncio: Anuncio; etiqueta?: string; precio?: number;
+export function TarjetaAnuncio({ anuncio, etiqueta, precio, nota }: {
+  anuncio: Anuncio; etiqueta?: string; precio?: number; nota?: string;
 }) {
+  const seguido = useSeguido(anuncio.pisoId);
+  const [guardando, setGuardando] = useState(false);
+  const seguir = async () => {
+    setGuardando(true);
+    try {
+      await alternarSeguido(anuncio.pisoId);
+    } catch (e) {
+      Alert.alert('No se ha podido guardar', (e as Error).message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   const detalles = [
     anuncio.habitaciones === null ? null : anuncio.habitaciones === 0 ? 'Estudio' : `${anuncio.habitaciones} hab.`,
     anuncio.metrosCuadrados === null ? null : `${anuncio.metrosCuadrados} m²`,
@@ -82,6 +96,11 @@ export function TarjetaAnuncio({ anuncio, etiqueta, precio }: {
       {anuncio.url
         ? <Boton texto="Abrir anuncio" secundario onPress={abrir} />
         : <Text style={estilos.suave}>Todavía sin enlace</Text>}
+      {nota && <Text style={estilos.suave}>{nota}</Text>}
+      {/* Sin enlace no se ofrece seguirlo */}
+      {(anuncio.url || seguido) && (
+        <Boton texto={seguido ? 'Dejar de seguir' : 'Seguir'} secundario desactivado={guardando} onPress={seguir} />
+      )}
     </View>
   );
 }

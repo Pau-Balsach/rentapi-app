@@ -32,18 +32,20 @@ export async function activarPush() {
   await guardarTokenPush(data);
 }
 
-/** Al tocar un aviso abre el anuncio; si es un resumen, la pestaña de avisos. */
-export function escucharToques(irAAvisos: () => void) {
+/** Al tocar un aviso abre el anuncio; si no lleva enlace, la pestaña que indique. */
+export function escucharToques(irA: (pantalla: string) => void) {
   const N = notificaciones();
   if (!N) return () => {};
 
   const atender = (respuesta: import('expo-notifications').NotificationResponse) => {
-    const url = respuesta.notification.request.content.data?.url;
+    const datos = respuesta.notification.request.content.data;
+    const url = datos?.url;
+    const ir = () => irA(typeof datos?.pantalla === 'string' ? datos.pantalla : 'avisos');
     N.clearLastNotificationResponse();
     if (typeof url === 'string' && url.startsWith('https://')) {
-      Linking.openURL(url).catch(irAAvisos);
+      Linking.openURL(url).catch(ir);
     } else {
-      irAAvisos();
+      ir();
     }
   };
   // La app pudo abrirse precisamente al tocar el aviso
