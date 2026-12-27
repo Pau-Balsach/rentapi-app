@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { api, Ciudad } from '../api';
 import { Boton, color, estilos, useCarga } from '../comun';
 
@@ -84,6 +84,7 @@ export default function NuevaAlerta({ alCerrar, alCrear }: { alCerrar: () => voi
   const [precio, setPrecio] = useState('');
   const [habitaciones, setHabitaciones] = useState<number | null>(null);
   const [metros, setMetros] = useState('');
+  const [soloBaratos, setSoloBaratos] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -105,6 +106,7 @@ export default function NuevaAlerta({ alCerrar, alCrear }: { alCerrar: () => voi
         habitacionesMin: habitaciones,
         metrosMin: metros ? Number(metros) : null,
         activa: true,
+        soloBajoMediana: soloBaratos,
       });
       alCrear();
     } catch (e) {
@@ -163,6 +165,15 @@ export default function NuevaAlerta({ alCerrar, alCrear }: { alCerrar: () => voi
       <Text style={estilos.texto}>Metros mínimos (opcional)</Text>
       <TextInput style={estilos.campo} value={metros} keyboardType="number-pad"
         placeholderTextColor={color.suave} onChangeText={(t) => setMetros(t.replace(/\D/g, ''))} />
+
+      <View style={estilos.fila}>
+        <Text style={[estilos.texto, { flex: 1 }]}>Solo por debajo de la mediana del barrio</Text>
+        <Switch accessibilityLabel="Solo por debajo de la mediana del barrio" value={soloBaratos}
+          onValueChange={setSoloBaratos} />
+      </View>
+      {soloBaratos && (
+        <Text style={estilos.suave}>No te avisará de pisos sin datos suficientes para compararlos.</Text>
+      )}
 
       {error && <Text style={estilos.error}>{error}</Text>}
       <Boton texto={enviando ? 'Guardando…' : 'Crear alerta'} onPress={guardar}
