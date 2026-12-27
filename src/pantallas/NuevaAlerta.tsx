@@ -3,9 +3,9 @@ import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View
 import { api, Ciudad } from '../api';
 import { Boton, color, estilos, useCarga } from '../comun';
 
-const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; onPress: () => void }) {
+export function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,7 +21,7 @@ function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; 
   );
 }
 
-const opciones = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
+export const opciones = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
 
 const MAX_SUGERENCIAS = 8;
 

@@ -42,6 +42,21 @@ export type Seguido = {
   anuncio: Anuncio;
 };
 
+export type Filtros = {
+  ciudad: string;
+  precioMax: number;
+  habitacionesMin: number | null;
+  metrosMin: number | null;
+};
+export type BarrioPresupuesto = { slug: string; nombre: string; anuncios: number; precioMediano: number };
+export type Presupuesto = { total: number; barrios: BarrioPresupuesto[] };
+
+const consulta = (f: Filtros, barrio?: string) =>
+  Object.entries({ ...f, barrio })
+    .filter(([, v]) => v !== null && v !== undefined)
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+    .join('&');
+
 export class ErrorApi extends Error {
   constructor(public codigo: number, mensaje: string) {
     super(mensaje);
@@ -127,6 +142,9 @@ export const api = {
   borrar: (id: number) => pedir<void>(`/app/alertas/${id}`, 'DELETE'),
   coincidencias: (id: number) => pedir<Anuncio[]>(`/app/alertas/${id}/coincidencias`),
   avisos: () => pedir<Aviso[]>('/app/notificaciones'),
+  presupuesto: (f: Filtros) => pedir<Presupuesto>(`/app/presupuesto?${consulta(f)}`),
+  anunciosPresupuesto: (f: Filtros, barrio: string) =>
+    pedir<Anuncio[]>(`/app/presupuesto/anuncios?${consulta(f, barrio)}`),
   seguidos: () => pedir<Seguido[]>('/app/seguidos'),
   seguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'PUT'),
   dejarDeSeguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'DELETE'),

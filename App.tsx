@@ -6,12 +6,13 @@ import { alPerderSesion, cargarToken } from './src/api';
 import { color, estilos } from './src/comun';
 import Alertas from './src/pantallas/Alertas';
 import Avisos from './src/pantallas/Avisos';
+import Buscar from './src/pantallas/Buscar';
 import Registro from './src/pantallas/Registro';
 import Seguidos from './src/pantallas/Seguidos';
 import { olvidarSeguidos } from './src/seguidos';
 import { activarPush, escucharToques } from './src/push';
 
-const PESTANAS = ['Mis alertas', 'Avisos', 'Seguidos'] as const;
+const PESTANAS = ['Mis alertas', 'Avisos', 'Seguidos', 'Buscar'] as const;
 
 export default function App() {
   const [sesion, setSesion] = useState<boolean | null>(null);
@@ -44,7 +45,8 @@ export default function App() {
           <>
             {errorPush && <Text style={estilos.error}>{errorPush}</Text>}
             <View style={{ flex: 1 }}>
-              {pestana === 'Mis alertas' ? <Alertas /> : pestana === 'Avisos' ? <Avisos /> : <Seguidos />}
+              {pestana === 'Mis alertas' ? <Alertas /> : pestana === 'Avisos' ? <Avisos />
+                : pestana === 'Seguidos' ? <Seguidos /> : <Buscar />}
             </View>
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: color.borde }}>
               {PESTANAS.map((p) => (
