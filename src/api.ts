@@ -57,6 +57,12 @@ const consulta = (f: Filtros, barrio?: string) =>
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
     .join('&');
 
+export type Historial = {
+  vistoDesde: string; // AAAA-MM-DD
+  diasDesdeEntonces: number;
+  cambios: { fecha: string; precio: number; precioAnterior: number }[];
+};
+
 export class ErrorApi extends Error {
   constructor(public codigo: number, mensaje: string) {
     super(mensaje);
@@ -145,6 +151,7 @@ export const api = {
   presupuesto: (f: Filtros) => pedir<Presupuesto>(`/app/presupuesto?${consulta(f)}`),
   anunciosPresupuesto: (f: Filtros, barrio: string) =>
     pedir<Anuncio[]>(`/app/presupuesto/anuncios?${consulta(f, barrio)}`),
+  historial: (pisoId: number) => pedir<Historial>(`/app/pisos/${pisoId}/historial`),
   seguidos: () => pedir<Seguido[]>('/app/seguidos'),
   seguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'PUT'),
   dejarDeSeguir: (pisoId: number) => pedir<void>(`/app/seguidos/${pisoId}`, 'DELETE'),
