@@ -1,6 +1,6 @@
 # RentAPI Alertas
 
-App Android para recibir un aviso cuando sale un alquiler, o baja de precio, dentro de lo que buscas.
+App Android para encontrar alquileres y recibir un aviso cuando sale uno, o baja de precio, dentro de lo que buscas.
 
 ---
 
@@ -27,9 +27,11 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 
 ## Funciones
 
-- Crear alertas por ciudad, barrios, precio máximo, habitaciones y metros
-- Pausar y borrar alertas, y ver los pisos que ya las cumplen
-- Historial de avisos y enlace al anuncio original
+- **Mis alertas:** por ciudad, barrios, precio máximo, habitaciones y metros; opcionalmente solo pisos por debajo de la mediana del barrio. Se pueden pausar, borrar y ver los pisos que ya las cumplen
+- **Avisos:** historial, con el precio actual de cada anuncio
+- **Seguidos:** avisa si un piso baja de precio o deja de estar publicado
+- **Buscar:** barrios con oferta para tu presupuesto, con opción de crear una alerta desde ahí
+- En cada anuncio: precio comparado con su barrio, historial de precio y enlace al original
 - Notificaciones push, también con la app cerrada
 
 ## Tecnologías
