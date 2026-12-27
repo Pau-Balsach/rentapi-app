@@ -19,7 +19,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 | [rentapi-scrapper](https://github.com/Pau-Balsach/rentapi-scrapper) 🔒 (privado) | Recoge los anuncios y los guarda en la base de datos |
 | [rentapi](https://github.com/Pau-Balsach/rentapi) | API REST: estadísticas, anuncios, alertas y notificaciones |
 | [rentapi-web](https://github.com/Pau-Balsach/rentapi-web) | Web con mapa, comparador y ranking |
-| **rentapi-app** (este) 🔒 | App Android de alertas de precio |
+| **rentapi-app** (este) | App Android de alertas de precio |
 
 **Qué hace este repositorio:** es el cliente de las alertas. Solo habla con la API: crea y gestiona alertas y recibe las notificaciones que esta envía. No accede a la base de datos ni lleva la API Key.
 
