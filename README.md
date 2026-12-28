@@ -30,7 +30,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 - **Mis alertas:** por ciudad, barrios, precio máximo, habitaciones y metros; opcionalmente solo pisos por debajo de la mediana del barrio. Se pueden pausar, borrar y ver los pisos que ya las cumplen
 - **Avisos:** historial, con el precio actual de cada anuncio
 - **Seguidos:** avisa si un piso baja de precio o deja de estar publicado
-- **Buscar:** barrios con oferta para tu presupuesto, con opción de crear una alerta desde ahí
+- **Buscar:** barrios con oferta para tu presupuesto, filtrables por barrio, con opción de crear una alerta desde ahí
 - En cada anuncio: precio comparado con su barrio, historial de precio y enlace al original
 - Notificaciones push, también con la app cerrada
 
@@ -58,6 +58,6 @@ Para usar otra API: variable `EXPO_PUBLIC_API_URL`.
 npx eas-cli@latest build -p android --profile preview
 ```
 
-Necesita `google-services.json` (Firebase) y la clave FCM V1 subida a las credenciales de Expo. **Esa clave no se guarda en el repositorio.**
+Necesita `google-services.json` (Firebase) y la clave FCM V1 subida a las credenciales de Expo. **Esa clave no se guarda en el repositorio.** El `google-services.json` incluido solo contiene identificadores de cliente, que van dentro de cualquier APK.
 
 La primera vez, la app pide el código de invitación (`APP_INVITE_CODE` de la API).
