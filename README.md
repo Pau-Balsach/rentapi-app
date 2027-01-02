@@ -29,7 +29,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 
 - **Mis alertas:** por ciudad, barrios, precio máximo, habitaciones y metros; opcionalmente solo pisos por debajo de la mediana del barrio. Se pueden pausar, borrar y ver los pisos que ya las cumplen
 - **Avisos:** historial, con el precio actual de cada anuncio
-- **Seguidos:** avisa si un piso baja de precio o deja de estar publicado
+- **Seguidos:** avisa si un piso baja de precio o deja de estar publicado. Los retirados se conservan, marcados como "Ya no disponible", también en Avisos
 - **Buscar:** barrios con oferta para tu presupuesto, filtrables por barrio, con opción de crear una alerta desde ahí
 - En cada anuncio: precio comparado con su barrio, historial de precio y enlace al original
 - Notificaciones push, también con la app cerrada
