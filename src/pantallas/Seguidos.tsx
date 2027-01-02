@@ -32,8 +32,7 @@ export default function Seguidos() {
           <Text style={estilos.suave}>No sigues ningún piso. Pulsa "Seguir" en un anuncio.</Text>
         )}
         renderItem={({ item }) => (
-          <TarjetaAnuncio anuncio={item.anuncio} nota={nota(item)}
-            etiqueta={item.publicado ? undefined : 'Ya no lo encontramos'} />
+          <TarjetaAnuncio anuncio={item.anuncio} nota={nota(item)} retirado={!item.publicado} />
         )}
       />
     </View>

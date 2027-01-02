@@ -33,6 +33,7 @@ export type Aviso = {
   precio: number;
   fecha: string;
   anuncio: Anuncio | null;
+  publicado?: boolean; // false: el anuncio ya se ha retirado
 };
 
 export type Seguido = {

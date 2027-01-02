@@ -20,7 +20,7 @@ export default function Avisos() {
           const etiqueta = `${item.tipo === 'NUEVO' ? 'Nuevo' : 'Ha bajado'} · ${new Date(item.fecha).toLocaleDateString('es-ES')}`;
           return item.anuncio
             // Arriba, el precio de ahora; si ha cambiado desde el aviso, se indica el de entonces
-            ? <TarjetaAnuncio anuncio={item.anuncio} etiqueta={etiqueta}
+            ? <TarjetaAnuncio anuncio={item.anuncio} etiqueta={etiqueta} retirado={item.publicado === false}
                 nota={item.precio === item.anuncio.precioMes ? undefined : `Precio al avisarte: ${euros(item.precio)}/mes`} />
             : <View style={estilos.tarjeta}><Text style={estilos.texto}>{etiqueta}: {euros(item.precio)}</Text></View>;
         }}

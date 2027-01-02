@@ -56,8 +56,8 @@ export function Boton({ texto, onPress, secundario, desactivado }: {
   );
 }
 
-export function TarjetaAnuncio({ anuncio, etiqueta, nota }: {
-  anuncio: Anuncio; etiqueta?: string; nota?: string;
+export function TarjetaAnuncio({ anuncio, etiqueta, nota, retirado }: {
+  anuncio: Anuncio; etiqueta?: string; nota?: string; retirado?: boolean;
 }) {
   const seguido = useSeguido(anuncio.pisoId);
   const [guardando, setGuardando] = useState(false);
@@ -86,6 +86,11 @@ export function TarjetaAnuncio({ anuncio, etiqueta, nota }: {
   return (
     <View style={estilos.tarjeta}>
       {etiqueta && <Text style={estilos.etiqueta}>{etiqueta}</Text>}
+      {retirado && (
+        <Text style={[estilos.etiqueta, { color: color.peligro }]}>
+          Ya no disponible (seguramente ya ha sido alquilado)
+        </Text>
+      )}
       <Text style={estilos.titulo}>{euros(anuncio.precioMes)}/mes</Text>
       <Text style={estilos.texto}>{[anuncio.barrio, anuncio.ciudad].filter(Boolean).join(', ')}</Text>
       <Text style={estilos.suave}>{detalles}</Text>
@@ -98,8 +103,8 @@ export function TarjetaAnuncio({ anuncio, etiqueta, nota }: {
         ? <Boton texto="Abrir anuncio" secundario onPress={abrir} />
         : <Text style={estilos.suave}>Todavía sin enlace</Text>}
       {nota && <Text style={estilos.suave}>{nota}</Text>}
-      {/* Sin enlace no se ofrece seguirlo */}
-      {(anuncio.url || seguido) && (
+      {/* Sin enlace o ya retirado no se ofrece seguirlo */}
+      {((anuncio.url && !retirado) || seguido) && (
         <Boton texto={seguido ? 'Dejar de seguir' : 'Seguir'} secundario desactivado={guardando} onPress={seguir} />
       )}
       {/* La clave evita que una tarjeta reciclada muestre el historial de otro piso */}
